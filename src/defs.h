@@ -236,7 +236,7 @@
 #define PROT_PARK 0
 #endif
 #ifndef MUSIC
-#define MUSIC "dfa#"
+#define MUSIC "cegC2aC4#"
 #endif
 #ifndef VOLUME
 #define VOLUME 25
