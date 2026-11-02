@@ -522,18 +522,27 @@ static void delayf(void) {
 
 static void beep(void) {
 	static const char *const beacons[] = {"EG", "FA", "GB", "AB#", "aDGE"};
-	static const char *const values[] = {"c6", "C2", "D2C2", "E2D2C2", "F#2E2D2C2", "G#A#G#A#G#2", "G#A#G#A#F#2G#2", "G#A#G#A#E2F#2G#2", "G#A#G#A#D2E2F#2G#2", "G#A#G#A#C2D2E2F#2G#2", 0};
+	// Cell count report: N beeps of one fixed pitch instead of a descending run, so the count
+	// is what you hear. Pitch steps up the scale with the cell count: 3S = C2 x3, 4S = D2 x4,
+	// 5S = E2 x5, 6S = F2 x6, ... Uppercase is the low octave, lowercase one octave up, so a
+	// repeated note never drifts (unlike the '+' prefix, which accumulates across notes).
+	static const char pitch[] = "CCCDEFGABcdefgab";
 	if (beacon) {
 		playmusic(beacons[beacon - 1], cfg.beacon);
 		beacon = 0;
 	}
 	if (beepval < 0) return;
-	int i[10], n = 0, x = beepval, vol = max(cfg.volume, 25);
-	while (i[n++] = x % 10, x /= 10);
-	while (n--) {
-		if (x++) delay(8000, delayf);
-		playmusic(values[i[n]], vol);
+	int cells = beepval < 1 ? 1 : beepval > 24 ? 24 : beepval;
+	char buf[104];
+	int i = cells > (int)sizeof(pitch) - 1 ? (int)sizeof(pitch) - 2 : cells - 1, k = 0;
+	for (int j = 0; j < cells; ++j) { // Note + duration 2 (~250ms), then a short rest between
+		buf[k++] = pitch[i];
+		buf[k++] = '2';
+		if (j + 1 < cells) { buf[k++] = '_'; buf[k++] = '1'; }
 	}
+	buf[k] = 0;
+	delay(8000, delayf);
+	playmusic(buf, max(cfg.volume, 25));
 	beepval = -1;
 }
 
