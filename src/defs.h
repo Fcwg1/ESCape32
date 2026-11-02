@@ -124,7 +124,7 @@
 #define SINE_POWER 8
 #endif
 #ifndef SINE_GAIN
-#define SINE_GAIN 3
+#define SINE_GAIN 1
 #endif
 #ifndef FREQ_MIN
 #define FREQ_MIN 24
