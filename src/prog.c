@@ -54,7 +54,7 @@
 	XX(33, val, telem_poles, TELEM_POLES, "",                                               0,    2,  100,  0, 0, 0) \
 	XX(34, val, telem_volt,  TELEM_VOLT,  "",                                               0,  -80,  160,  0, 0, 0) \
 	XX(35, val, telem_curr,  TELEM_CURR,  "",                                               0, -100,  200,  0, 0, 0) \
-	XX(36, val, prot_stall,  PROT_STALL,  "ERPM",                                           0,    0, 3500, 10, cfg.brushed, 0) \
+	XX(36, val, prot_stall,  PROT_STALL,  "ERPM",                                           0,    0, 4000, 10, cfg.brushed, 0) \
 	XX(37, val, prot_temp,   PROT_TEMP,   "C",                                              0,    0,  140,  5, 0, 0) \
 	XX(38, val, prot_sens,   PROT_SENS,   "ESC;motor;both",                                -1,    0,    2,  0, 0, 0) \
 	XX(39, val, prot_volt,   PROT_VOLT,   "V",                                              1,    0,   38,  1, 0, 0) \

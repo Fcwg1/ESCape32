@@ -495,7 +495,7 @@ void checkcfg(void) {
 #else
 	cfg.telem_curr = 0;
 #endif
-	cfg.prot_stall = cfg.prot_stall && !cfg.brushed ? clamp(cfg.prot_stall, 1500, 3500) : 0;
+	cfg.prot_stall = cfg.prot_stall && !cfg.brushed ? clamp(cfg.prot_stall, 1500, 4000) : 0;
 	cfg.prot_temp = cfg.prot_temp ? clamp(cfg.prot_temp, 60, 140) : 0;
 #if SENS_CNT >= 3
 	cfg.prot_sens = clamp(cfg.prot_sens, 0, 2);
