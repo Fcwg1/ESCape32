@@ -72,6 +72,7 @@ const Cfg cfgdata = {
 	.beacon = BEACON,           // Beacon volume (%) [0..100]
 	.bec = BEC,                 // BEC voltage (0 - 5.5V, 1 - 6.5V, 2 - 7.4V, 3 - 8.4V, 4 - 12V)
 	.led = LED,                 // LED on/off bits [0..15]
+	.sine_gain = SINE_GAIN,     // Sine range current gain, 120% of the stock bus current at 1, +10%/step [1..10]
 };
 
 __attribute__((__section__(".cfg")))
@@ -127,12 +128,30 @@ static void nextstep(void) {
 		int a = step - 1;
 		int b = a < 120 ? a + 240 : a - 120;
 		int c = a < 240 ? a + 120 : a - 240;
-		int p = min(cfg.sine_power << 3, 120 - cutback); // 50% cutback at 15C above prot_temp
+		int p0 = cfg.sine_power << 6; // Sine startup amplitude, 1/1024 of the table peak
+		int p = p0;
+		int s0 = 1000 << IFTIM_XRES;
+		int s1 = cfg.prot_stall ? (333333 << IFTIM_XRES) / cfg.prot_stall : s0;
+		if (s1 > 0 && s1 < s0) { // Gain rises from half the handoff speed up to the handoff
+			int hi = s1 * 2;
+			int span = hi - s1;
+			int d = hi - sine;
+			if (span > 0 && d > 0 && cfg.sine_gain > 0) {
+				if (d > span) d = span;
+				int k = cfg.sine_gain;
+				// Bus current is quadratic in amplitude, so the per-step increment bends down:
+				// p_end = p0 * (1 + 0.0435 + 0.0394*k - 0.00051*k*k)
+				// gives 120% of the stock bus current at k = 1 and +10% per further step
+				int add = (p0 * (4350 + 3941 * k - 51 * k * k) + 50000) / 100000;
+				p += d * add / span;
+			}
+		}
+		p = min(p, (120 - cutback) << 3); // 50% cutback at 15C above prot_temp
 		TIM1_CR1 = TIM_CR1_CEN | TIM_CR1_ARPE | TIM_CR1_UDIS;
 		TIM1_ARR = CLK_KHZ / 24 - 1;
-		TIM1_CCR1 = DEAD_TIME + (sinedata[a] * p >> 7);
-		TIM1_CCR2 = DEAD_TIME + (sinedata[b] * p >> 7);
-		TIM1_CCR3 = DEAD_TIME + (sinedata[c] * p >> 7);
+		TIM1_CCR1 = DEAD_TIME + (sinedata[a] * p >> 10);
+		TIM1_CCR2 = DEAD_TIME + (sinedata[b] * p >> 10);
+		TIM1_CCR3 = DEAD_TIME + (sinedata[c] * p >> 10);
 		TIM1_CR1 = TIM_CR1_CEN | TIM_CR1_ARPE;
 #ifdef ERPM_PIN
 		if (step == 1) GPIO(ERPM_PORT, BSRR) = 1 << (ERPM_PIN + 16);

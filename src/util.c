@@ -521,6 +521,7 @@ void checkcfg(void) {
 #endif
 	cfg.volume = clamp(cfg.volume, 0, 100);
 	cfg.beacon = clamp(cfg.beacon, 0, 100);
+	cfg.sine_gain = clamp(cfg.sine_gain, 1, 10);
 #ifdef BEC_MAP
 	cfg.bec = clamp(cfg.bec, BEC_MIN, BEC_MAX);
 #else

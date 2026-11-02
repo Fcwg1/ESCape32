@@ -106,6 +106,7 @@ typedef struct {
 	char beacon;
 	char bec;
 	char led;
+	char sine_gain;
 } Cfg;
 
 typedef struct {
