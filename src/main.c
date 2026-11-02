@@ -32,6 +32,7 @@ const Cfg cfgdata = {
 	.timing = TIMING,           // Motor timing (15/16 deg) [1..31]
 	.sine_range = SINE_RANGE,   // Sine startup range (%) [0 - off, 5..25]
 	.sine_power = SINE_POWER,   // Sine startup power (%) [1..15]
+	.sine_gain = SINE_GAIN,     // Sine range current gain, 120% of the stock bus current at 1, +10%/step [1..10]
 	.freq_min = FREQ_MIN,       // Minimum PWM frequency (kHz) [16..48]
 	.freq_max = FREQ_MAX,       // Maximum PWM frequency (kHz) [16..96]
 	.duty_min = DUTY_MIN,       // Minimum duty cycle (%) [1..100]
@@ -72,7 +73,6 @@ const Cfg cfgdata = {
 	.beacon = BEACON,           // Beacon volume (%) [0..100]
 	.bec = BEC,                 // BEC voltage (0 - 5.5V, 1 - 6.5V, 2 - 7.4V, 3 - 8.4V, 4 - 12V)
 	.led = LED,                 // LED on/off bits [0..15]
-	.sine_gain = SINE_GAIN,     // Sine range current gain, 120% of the stock bus current at 1, +10%/step [1..10]
 };
 
 __attribute__((__section__(".cfg")))
@@ -131,7 +131,7 @@ static void nextstep(void) {
 		int p0 = cfg.sine_power << 6; // Sine startup amplitude, 1/1024 of the table peak
 		int p = p0;
 		int s0 = 1000 << IFTIM_XRES;
-		int s1 = cfg.prot_stall ? (333333 << IFTIM_XRES) / cfg.prot_stall : s0;
+		int s1 = cfg.prot_stall ? (333333 << IFTIM_XRES) / cfg.prot_stall : 145 << IFTIM_XRES;
 		if (s1 > 0 && s1 < s0) { // Gain rises from half the handoff speed up to the handoff
 			int hi = s1 * 2;
 			int span = hi - s1;

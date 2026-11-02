@@ -66,6 +66,7 @@ typedef struct {
 	char timing;
 	char sine_range;
 	char sine_power;
+	char sine_gain;
 	char freq_min;
 	char freq_max;
 	char duty_min;
@@ -106,7 +107,6 @@ typedef struct {
 	char beacon;
 	char bec;
 	char led;
-	char sine_gain;
 } Cfg;
 
 typedef struct {
