@@ -32,7 +32,7 @@ const Cfg cfgdata = {
 	.timing = TIMING,           // Motor timing (15/16 deg) [1..31]
 	.sine_range = SINE_RANGE,   // Sine startup range (%) [0 - off, 5..25]
 	.sine_power = SINE_POWER,   // Sine startup power (%) [1..15]
-	.sine_gain = SINE_GAIN,     // Sine range current gain, 120% of the stock bus current at 1, +10%/step [1..10]
+	.sine_gain = SINE_GAIN,     // Sine range current gain, 130% of the stock bus current at 1, +10%/step [1..10]
 	.freq_min = FREQ_MIN,       // Minimum PWM frequency (kHz) [16..48]
 	.freq_max = FREQ_MAX,       // Maximum PWM frequency (kHz) [16..96]
 	.duty_min = DUTY_MIN,       // Minimum duty cycle (%) [1..100]
@@ -140,9 +140,9 @@ static void nextstep(void) {
 				if (d > span) d = span;
 				int k = cfg.sine_gain;
 				// Bus current is quadratic in amplitude, so the per-step increment bends down:
-				// p_end = p0 * (1 + 0.0435 + 0.0394*k - 0.00051*k*k)
-				// gives 120% of the stock bus current at k = 1 and +10% per further step
-				int add = (p0 * (4350 + 3941 * k - 51 * k * k) + 50000) / 100000;
+				// p_end = p0 * (1 + 0.0840 + 0.0376*k - 0.00052*k*k)
+				// gives 130% of the stock bus current at k = 1 and +10% per further step
+				int add = (p0 * (8399 + 3762 * k - 52 * k * k) + 50000) / 100000;
 				p += d * add / span;
 			}
 		}
